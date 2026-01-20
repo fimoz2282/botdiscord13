@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 LarenBot Dashboard - Демо</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Reset и базовые стили */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Темная тема (по умолчанию) */
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-tertiary: #3d3d3d;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --accent-primary: #5865f2;
+            --accent-secondary: #4752c4;
+            --success: #00ff88;
+            --warning: #ffa500;
+            --danger: #ff4444;
+            --border: #404040;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Светлая тема */
+        [data-theme="light"] {
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f3f4;
+            --text-primary: #202124;
+            --text-secondary: #5f6368;
+            --accent-primary: #1a73e8;
+            --accent-secondary: #1557b0;
+            --success: #34a853;
+            --warning: #fbbc04;
+            --danger: #ea4335;
+            --border: #dadce0;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        /* Синяя тема */
+        [data-theme="blue"] {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a2332;
+            --bg-tertiary: #243447;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d1;
+            --accent-primary: #1da1f2;
+            --accent-secondary: #0d95e8;
+            --success: #17bf63;
+            --warning: #ffd400;
+            --danger: #ff6b6b;
+            --border: #2f3746;
+            --shadow: rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Шапка */
+        .header {
+            background: var(--bg-secondary);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent-primary);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .user-name {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .user-email {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .user-registered, .user-online {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .btn-secondary {
+            padding: 0.5rem 1rem;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        /* Основной контент */
+        .main-content {
+            display: flex;
+            flex: 1;
+        }
+
+        /* Боковое меню */
+        .sidebar {
+            width: 250px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            padding: 1rem 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 2rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            gap: 1rem;
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .sidebar-menu i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Основная область */
+        .content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .content-header {
+            margin-bottom: 2rem;
+        }
+
+        .content-title {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .content-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Карточки */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+            color: var(--accent-primary);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .card-content {
+            color: var(--text-secondary);
+        }
+
+        /* Статус бота */
+        .bot-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        .status-indicator.offline {
+            background: var(--danger);
+        }
+
+        .status-text {
+            font-weight: 500;
+        }
+
+        /* Статистика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Модерация */
+        .mod-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .mod-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .mod-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .mod-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .mod-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            appearance: none;
+        }
+
+        .mod-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.8;
+        }
+
+        /* Музыка */
+        .music-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .music-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-secondary);
+        }
+
+        .current-track {
+            background: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .track-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .track-details h4 {
+            margin-bottom: 0.25rem;
+        }
+
+        .track-details p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.success {
+            background: var(--success);
+        }
+
+        .notification.error {
+            background: var(--danger);
+        }
+
+        .notification.warning {
+            background: var(--warning);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Графики */
+        .chart-container {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        /* Модальные окна */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: fixed;
+                top: 0;
+                left: -100%;
+                height: 100vh;
+                z-index: 1000;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .main-content {
+                margin-top: 60px;
+            }
+
+            .content {
+                padding: 1rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .music-controls {
+                flex-direction: column;
+            }
+        }
+
+        /* Анимации загрузки */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border);
+            border-radius: 50%;
+            border-top-color: var(--accent-primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Темная тема по умолчанию */
+        html {
+            background: var(--bg-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Шапка -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <h1>LarenBot Dashboard</h1>
+            </div>
+            <div class="user-info">
+                <div class="user-details">
+                    <div class="user-name">
+                        <i class="fas fa-user"></i>
+                        <span id="user-username">DemoUser</span>
+                    </div>
+                    <div class="user-email">
+                        <i class="fas fa-envelope"></i>
+                        <span id="user-email">demo@example.com</span>
+                    </div>
+                    <div class="user-stats">
+                        <div class="user-registered">
+                            <i class="fas fa-calendar-plus"></i>
+                            <span id="user-registered-time">1 день назад</span>
+                        </div>
+                        <div class="user-online">
+                            <i class="fas fa-clock"></i>
+                            <span id="user-online-time">00:15:32</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-secondary" onclick="changeTheme()">
+                    <i class="fas fa-palette"></i>
+                    Тема
+                </button>
+                <button class="btn-secondary" onclick="quickAuth()" title="Быстрая авторизация по ключу @BansheeXyesos">
+                    <i class="fas fa-key"></i>
+                    Ключ
+                </button>
+                <button class="btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Выйти
+                </button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Боковое меню -->
+            <aside class="sidebar">
+                <ul class="sidebar-menu">
+                    <li><a href="#" class="active" onclick="showTab('dashboard')">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Дашборд
+                    </a></li>
+                    <li><a href="#" onclick="showTab('music')">
+                        <i class="fas fa-music"></i>
+                        Музыка
+                    </a></li>
+                    <li><a href="#" onclick="showTab('moderation')">
+                        <i class="fas fa-shield-alt"></i>
+                        Модерация
+                    </a></li>
+                    <li><a href="#" onclick="showTab('settings')">
+                        <i class="fas fa-cog"></i>
+                        Настройки
+                    </a></li>
+                </ul>
+            </aside>
+
+            <!-- Основная область -->
+            <main class="content">
+                <!-- Дашборд -->
+                <div id="dashboard-tab" class="tab-content active">
+                    <div class="content-header">
+                        <h2 class="content-title">Дашборд</h2>
+                        <p class="content-subtitle">Обзор состояния бота и статистики</p>
+                    </div>
+
+                    <!-- Карточки статуса -->
+                    <div class="cards-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-robot card-icon"></i>
+                                <h3 class="card-title">Статус бота</h3>
+                            </div>
+                            <div class="card-content">
+                                <div class="bot-status">
+                                    <div class="status-indicator"></div>
+                                    <span class="status-text">Онлайн</span>
+                                </div>
+                                <p>Активен и готов к работе</p>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-music card-icon"></i>
+                                <h3 class="card-title">Текущий трек</h3>
+                            </div>
+                            <div class="card-content">
+                                <p>🎵 Rick Astley - Never Gonna Give You Up</p>
+                                <p style="font-size: 0.9rem; opacity: 0.7;">Продолжительность: 03:34</p>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-users card-icon"></i>
+                                <h3 class="card-title">Активные серверы</h3>
+                            </div>
+                            <div class="card-content">
+                                <div class="stats-grid">
+                                    <div class="stat-item">
+                                        <div class="stat-number">5</div>
+                                        <div class="stat-label">Серверов</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-number">247</div>
+                                        <div class="stat-label">Пользователей</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-clock card-icon"></i>
+                                <h3 class="card-title">Время работы</h3>
+                            </div>
+                            <div class="card-content">
+                                <p>02:15:43</p>
+                                <p style="font-size: 0.9rem; opacity: 0.7;">Последний перезапуск: 2 часа назад</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- График активности -->
+                    <div class="chart-container">
+                        <h3 class="chart-title">Активность за неделю</h3>
+                        <canvas id="activityChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+
+                <!-- Музыка -->
+                <div id="music-tab" class="tab-content">
+                    <div class="content-header">
+                        <h2 class="content-title">Управление музыкой</h2>
+                        <p class="content-subtitle">Воспроизведение и управление музыкальной очередью</p>
+                    </div>
+
+                    <!-- Управление -->
+                    <div class="card">
+                        <div class="music-controls">
+                            <input type="text" class="music-input" placeholder="Введите название песни или ссылку на YouTube..." id="music-input">
+                            <button class="btn-primary" onclick="playMusic()">
+                                <i class="fas fa-play"></i>
+                                Играть
+                            </button>
+                            <button class="btn-secondary" onclick="stopMusic()">
+                                <i class="fas fa-stop"></i>
+                                Стоп
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Текущий трек -->
+                    <div class="current-track">
+                        <div class="track-info">
+                            <i class="fas fa-music" style="font-size: 2rem; color: var(--accent-primary);"></i>
+                            <div class="track-details">
+                                <h4>Rick Astley - Never Gonna Give You Up</h4>
+                                <p>YouTube • 03:34</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Очередь -->
+                    <div class="card">
+                        <h3 style="margin-bottom: 1rem;">Очередь воспроизведения</h3>
+                        <div style="space-y: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: var(--bg-tertiary); border-radius: 6px;">
+                                <span>2. Imagine Dragons - Thunder</span>
+                                <span style="opacity: 0.7;">04:15</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: var(--bg-tertiary); border-radius: 6px;">
+                                <span>3. The Weeknd - Blinding Lights</span>
+                                <span style="opacity: 0.7;">03:20</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Модерация -->
+                <div id="moderation-tab" class="tab-content">
+                    <div class="content-header">
+                        <h2 class="content-title">Модерация</h2>
+                        <p class="content-subtitle">Инструменты для управления сервером</p>
+                    </div>
+
+                    <div class="mod-grid">
+                        <div class="mod-card">
+                            <h3><i class="fas fa-ban"></i> Блокировка</h3>
+                            <div class="mod-actions">
+                                <input type="text" class="mod-input" placeholder="ID пользователя" id="ban-user">
+                                <input type="text" class="mod-input" placeholder="Причина" id="ban-reason">
+                                <button class="btn-danger" onclick="banUser()">
+                                    <i class="fas fa-ban"></i>
+                                    Забанить
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mod-card">
+                            <h3><i class="fas fa-microphone-slash"></i> Заглушить</h3>
+                            <div class="mod-actions">
+                                <input type="text" class="mod-input" placeholder="ID пользователя" id="mute-user">
+                                <input type="text" class="mod-input" placeholder="Время (мин)" id="mute-time" value="10">
+                                <button class="btn-danger" onclick="muteUser()">
+                                    <i class="fas fa-microphone-slash"></i>
+                                    Заглушить
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mod-card">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Предупреждение</h3>
+                            <div class="mod-actions">
+                                <input type="text" class="mod-input" placeholder="ID пользователя" id="warn-user">
+                                <input type="text" class="mod-input" placeholder="Причина" id="warn-reason">
+                                <button class="btn-danger" onclick="warnUser()">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Предупредить
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mod-card">
+                            <h3><i class="fas fa-trash"></i> Очистка чата</h3>
+                            <div class="mod-actions">
+                                <select class="mod-select" id="clear-channel">
+                                    <option value="">Выберите канал</option>
+                                    <option value="general">#general</option>
+                                    <option value="music">#music</option>
+                                    <option value="random">#random</option>
+                                </select>
+                                <input type="number" class="mod-input" placeholder="Количество сообщений" id="clear-amount" min="1" max="100" value="10">
+                                <button class="btn-danger" onclick="clearChat()">
+                                    <i class="fas fa-trash"></i>
+                                    Очистить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Настройки -->
+                <div id="settings-tab" class="tab-content">
+                    <div class="content-header">
+                        <h2 class="content-title">Настройки</h2>
+                        <p class="content-subtitle">Персонализация и конфигурация</p>
+                    </div>
+
+                    <div class="cards-grid">
+                        <div class="card">
+                            <h3 style="margin-bottom: 1rem;">Тема оформления</h3>
+                            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                                <button class="btn-secondary" onclick="setTheme('dark')" style="flex: 1;">
+                                    <i class="fas fa-moon"></i>
+                                    Темная
+                                </button>
+                                <button class="btn-secondary" onclick="setTheme('light')" style="flex: 1;">
+                                    <i class="fas fa-sun"></i>
+                                    Светлая
+                                </button>
+                                <button class="btn-secondary" onclick="setTheme('blue')" style="flex: 1;">
+                                    <i class="fas fa-water"></i>
+                                    Синяя
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 style="margin-bottom: 1rem;">Уведомления</h3>
+                            <div style="space-y: 1rem;">
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" checked>
+                                    Уведомления о новых пользователях
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox" checked>
+                                    Уведомления о модерации
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <input type="checkbox">
+                                    Звуковые уведомления
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 style="margin-bottom: 1rem;">Безопасность</h3>
+                            <div style="display: flex; gap: 0.5rem; flex-direction: column;">
+                                <button class="btn-primary" onclick="changePassword()">
+                                    <i class="fas fa-key"></i>
+                                    Изменить пароль
+                                </button>
+                                <button class="btn-secondary" onclick="showUserProfile()">
+                                    <i class="fas fa-user-edit"></i>
+                                    Редактировать профиль
+                                </button>
+                                <button class="btn-danger" onclick="deleteAccount()">
+                                    <i class="fas fa-trash"></i>
+                                    Удалить аккаунт
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div id="notifications"></div>
+
+    <!-- Модальные окна -->
+    <div id="modals">
+        <!-- Модальное окно входа -->
+        <div id="login-modal" class="modal">
+            <div class="modal-content" style="max-width: 400px;">
+                <div class="modal-header">
+                    <h2 class="modal-title">Вход в аккаунт</h2>
+                    <button class="modal-close" onclick="closeModal('login-modal')">&times;</button>
+                </div>
+                <form id="login-form" style="margin-top: 1.5rem;">
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary);">Email или Ключ авторизации</label>
+                        <input type="text" id="login-identifier" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);" placeholder="email@example.com или @ключ">
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary);">Пароль</label>
+                        <input type="password" id="login-password" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);" placeholder="Введите пароль">
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; margin-bottom: 1rem;">Войти</button>
+                    <div style="text-align: center;">
+                        <a href="#" onclick="showRegisterModal()" style="color: var(--accent-primary); text-decoration: none;">Создать аккаунт</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно регистрации -->
+        <div id="register-modal" class="modal">
+            <div class="modal-content" style="max-width: 400px;">
+                <div class="modal-header">
+                    <h2 class="modal-title">Регистрация</h2>
+                    <button class="modal-close" onclick="closeModal('register-modal')">&times;</button>
+                </div>
+                <form id="register-form" style="margin-top: 1.5rem;">
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary);">Email</label>
+                        <input type="email" id="register-email" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);" placeholder="your@email.com">
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary);">Имя пользователя (опционально)</label>
+                        <input type="text" id="register-username" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);" placeholder="Ваше имя">
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary);">Пароль</label>
+                        <input type="password" id="register-password" required minlength="6" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);" placeholder="Минимум 6 символов">
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary);">Подтверждение пароля</label>
+                        <input type="password" id="register-confirm" required minlength="6" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);" placeholder="Повторите пароль">
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%; margin-bottom: 1rem;">Зарегистрироваться</button>
+                    <div style="text-align: center;">
+                        <a href="#" onclick="showLoginModal()" style="color: var(--accent-primary); text-decoration: none;">Уже есть аккаунт?</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно верификации email -->
+        <div id="verify-modal" class="modal">
+            <div class="modal-content" style="max-width: 400px;">
+                <div class="modal-header">
+                    <h2 class="modal-title">Подтверждение email</h2>
+                    <button class="modal-close" onclick="closeModal('verify-modal')">&times;</button>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <p style="margin-bottom: 1rem; color: var(--text-secondary);">
+                        Код подтверждения отправлен на ваш email.<br>
+                        В демо-режиме код: <strong id="demo-code" style="color: var(--accent-primary); font-size: 1.2rem;">DEMO123</strong>
+                    </p>
+                    <form id="verify-form">
+                        <div style="margin-bottom: 1.5rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary);">Код подтверждения</label>
+                            <input type="text" id="verify-code" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary); text-align: center; font-size: 1.2rem; letter-spacing: 0.5rem;" placeholder="000000">
+                        </div>
+                        <button type="submit" class="btn-primary" style="width: 100%; margin-bottom: 1rem;">Подтвердить</button>
+                        <div style="text-align: center;">
+                            <a href="#" onclick="resendVerificationCode()" style="color: var(--accent-primary); text-decoration: none; font-size: 0.9rem;">Отправить код повторно</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Модальное окно изменения пароля -->
+        <div id="password-modal" class="modal">
+            <div class="modal-content" style="max-width: 400px;">
+                <div class="modal-header">
+                    <h2 class="modal-title">Изменить пароль</h2>
+                    <button class="modal-close" onclick="closeModal('password-modal')">&times;</button>
+                </div>
+                <form id="password-form" style="margin-top: 1.5rem;">
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary);">Текущий пароль</label>
+                        <input type="password" id="current-password" required style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);" placeholder="Введите текущий пароль">
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary);">Новый пароль</label>
+                        <input type="password" id="new-password" required minlength="6" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);" placeholder="Минимум 6 символов">
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary);">Подтверждение</label>
+                        <input type="password" id="confirm-new-password" required minlength="6" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary);" placeholder="Повторите новый пароль">
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%;">Изменить пароль</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Переменные состояния
+        let currentTab = 'dashboard';
+        let currentTheme = 'dark';
+        let onlineTime = 0;
+        let onlineTimer;
+        let currentUser = null;
+        let authToken = null;
+        let verificationCodes = {};
+        let users = JSON.parse(localStorage.getItem('demo_users') || '[]');
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            initTheme();
+            initAuth();
+            startOnlineTimer();
+            initCharts();
+            initKeyboardHandlers();
+        });
+
+        // Обработчики клавиатуры
+        function initKeyboardHandlers() {
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeAllModals();
+                }
+            });
+        }
+
+        // Переключение вкладок
+        function showTab(tabName) {
+            // Скрываем все вкладки
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Убираем активный класс со всех ссылок
+            document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Показываем выбранную вкладку
+            document.getElementById(tabName + '-tab').classList.add('active');
+
+            // Делаем активной соответствующую ссылку
+            event.target.classList.add('active');
+
+            currentTab = tabName;
+        }
+
+        // Темы
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            setTheme(savedTheme);
+        }
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            currentTheme = theme;
+            localStorage.setItem('theme', theme);
+
+            // Обновляем активную кнопку темы
+            document.querySelectorAll('.sidebar-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector('[onclick*="setTheme(\'' + theme + '\')"]').classList.add('active');
+
+            showNotification(`Тема изменена на ${theme === 'dark' ? 'темную' : theme === 'light' ? 'светлую' : 'синюю'}`, 'success');
+        }
+
+        function changeTheme() {
+            const themes = ['dark', 'light', 'blue'];
+            const currentIndex = themes.indexOf(currentTheme);
+            const nextIndex = (currentIndex + 1) % themes.length;
+            setTheme(themes[nextIndex]);
+        }
+
+        // Таймер онлайн времени
+        function startOnlineTimer() {
+            onlineTimer = setInterval(() => {
+                onlineTime++;
+                updateOnlineTime();
+            }, 1000);
+        }
+
+        function updateOnlineTime() {
+            const hours = Math.floor(onlineTime / 3600);
+            const minutes = Math.floor((onlineTime % 3600) / 60);
+            const seconds = onlineTime % 60;
+
+            const timeString = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('user-online-time').textContent = timeString;
+        }
+
+        // Уведомления
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+
+            document.getElementById('notifications').appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Графики
+        function initCharts() {
+            const ctx = document.getElementById('activityChart').getContext('2d');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+                    datasets: [{
+                        label: 'Активность пользователей',
+                        data: [12, 19, 15, 25, 22, 30, 28],
+                        borderColor: 'var(--accent-primary)',
+                        backgroundColor: 'rgba(88, 101, 242, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'var(--border)'
+                            },
+                            ticks: {
+                                color: 'var(--text-secondary)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'var(--border)'
+                            },
+                            ticks: {
+                                color: 'var(--text-secondary)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Музыка
+        function playMusic() {
+            if (!currentUser) {
+                showNotification('Сначала войдите в систему', 'warning');
+                showLoginModal();
+                return;
+            }
+
+            const input = document.getElementById('music-input').value;
+            if (!input.trim()) {
+                showNotification('Введите название песни или ссылку', 'warning');
+                return;
+            }
+
+            // Имитация поиска и воспроизведения
+            showNotification('🔍 Поиск музыки...', 'info');
+
+            setTimeout(() => {
+                const songs = [
+                    'Rick Astley - Never Gonna Give You Up',
+                    'Imagine Dragons - Thunder',
+                    'The Weeknd - Blinding Lights',
+                    'Dua Lipa - Levitating',
+                    'Adele - Rolling in the Deep'
+                ];
+
+                const randomSong = songs[Math.floor(Math.random() * songs.length)];
+                document.querySelector('.current-track h4').textContent = randomSong;
+                document.querySelector('.track-details p').textContent = 'YouTube • Демо';
+
+                showNotification(`🎵 Теперь играет: ${randomSong}`, 'success');
+                document.getElementById('music-input').value = '';
+            }, 1500);
+        }
+
+        function stopMusic() {
+            if (!currentUser) {
+                showNotification('Сначала войдите в систему', 'warning');
+                return;
+            }
+
+            document.querySelector('.current-track h4').textContent = 'Воспроизведение остановлено';
+            document.querySelector('.track-details p').textContent = 'Нажмите "Играть" для продолжения';
+            showNotification('⏹️ Воспроизведение остановлено', 'info');
+        }
+
+        // Модерация
+        function banUser() {
+            if (!currentUser) {
+                showNotification('Сначала войдите в систему', 'warning');
+                showLoginModal();
+                return;
+            }
+
+            if (currentUser.role !== 'admin' && currentUser.email !== 'admin@demo.com') {
+                showNotification('Недостаточно прав для модерации', 'error');
+                return;
+            }
+
+            const user = document.getElementById('ban-user').value;
+            const reason = document.getElementById('ban-reason').value;
+
+            if (!user.trim()) {
+                showNotification('Введите ID или имя пользователя', 'warning');
+                return;
+            }
+
+            // Имитация бана
+            showNotification(`🚫 Пользователь "${user}" забанен${reason ? ` за: ${reason}` : ''}`, 'success');
+
+            document.getElementById('ban-user').value = '';
+            document.getElementById('ban-reason').value = '';
+
+            // Логирование действия
+            console.log(`[MODERATION] ${currentUser.username} banned user: ${user}, reason: ${reason}`);
+        }
+
+        function muteUser() {
+            if (!currentUser) {
+                showNotification('Сначала войдите в систему', 'warning');
+                showLoginModal();
+                return;
+            }
+
+            if (currentUser.role !== 'admin' && currentUser.email !== 'admin@demo.com') {
+                showNotification('Недостаточно прав для модерации', 'error');
+                return;
+            }
+
+            const user = document.getElementById('mute-user').value;
+            const time = document.getElementById('mute-time').value;
+
+            if (!user.trim()) {
+                showNotification('Введите ID или имя пользователя', 'warning');
+                return;
+            }
+
+            showNotification(`🔇 Пользователь "${user}" заглушен на ${time} минут`, 'success');
+
+            document.getElementById('mute-user').value = '';
+
+            // Логирование действия
+            console.log(`[MODERATION] ${currentUser.username} muted user: ${user}, time: ${time}min`);
+        }
+
+        function warnUser() {
+            if (!currentUser) {
+                showNotification('Сначала войдите в систему', 'warning');
+                showLoginModal();
+                return;
+            }
+
+            if (currentUser.role !== 'admin' && currentUser.email !== 'admin@demo.com') {
+                showNotification('Недостаточно прав для модерации', 'error');
+                return;
+            }
+
+            const user = document.getElementById('warn-user').value;
+            const reason = document.getElementById('warn-reason').value;
+
+            if (!user.trim()) {
+                showNotification('Введите ID или имя пользователя', 'warning');
+                return;
+            }
+
+            showNotification(`⚠️ Пользователь "${user}" предупрежден${reason ? `: ${reason}` : ''}`, 'warning');
+
+            document.getElementById('warn-user').value = '';
+            document.getElementById('warn-reason').value = '';
+
+            // Логирование действия
+            console.log(`[MODERATION] ${currentUser.username} warned user: ${user}, reason: ${reason}`);
+        }
+
+        function clearChat() {
+            if (!currentUser) {
+                showNotification('Сначала войдите в систему', 'warning');
+                showLoginModal();
+                return;
+            }
+
+            if (currentUser.role !== 'admin' && currentUser.email !== 'admin@demo.com') {
+                showNotification('Недостаточно прав для модерации', 'error');
+                return;
+            }
+
+            const channel = document.getElementById('clear-channel').value;
+            const amount = document.getElementById('clear-amount').value;
+
+            if (!channel) {
+                showNotification('Выберите канал', 'warning');
+                return;
+            }
+
+            if (confirm(`Вы уверены, что хотите удалить ${amount} сообщений из канала "${channel}"?`)) {
+                showNotification(`🗑️ Удалено ${amount} сообщений из канала ${channel}`, 'success');
+
+                // Логирование действия
+                console.log(`[MODERATION] ${currentUser.username} cleared ${amount} messages from channel: ${channel}`);
+            }
+        }
+
+
+        // Настройки
+        function changePassword() {
+            showNotification('🔑 Функция изменения пароля (демо-режим)', 'info');
+        }
+
+        // Выход
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+                showNotification('👋 До свидания!', 'info');
+                // В реальном приложении здесь был бы редирект на страницу входа
+            }
+        }
+
+        // ============ АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ ============
+
+        // Инициализация авторизации
+        function initAuth() {
+            const savedToken = localStorage.getItem('demo_auth_token');
+            const savedUser = localStorage.getItem('demo_current_user');
+
+            if (savedToken && savedUser) {
+                authToken = savedToken;
+                currentUser = JSON.parse(savedUser);
+                updateUIForUser(currentUser);
+                showNotification(`Добро пожаловать, ${currentUser.username || currentUser.email}!`, 'success');
+            } else {
+                showLoginModal();
+            }
+        }
+
+        // Показать модальное окно входа
+        function showLoginModal() {
+            closeAllModals();
+            document.getElementById('login-modal').style.display = 'flex';
+            document.getElementById('login-identifier').focus();
+        }
+
+        // Показать модальное окно регистрации
+        function showRegisterModal() {
+            closeAllModals();
+            document.getElementById('register-modal').style.display = 'flex';
+            document.getElementById('register-email').focus();
+        }
+
+        // Показать модальное окно верификации
+        function showVerifyModal(email) {
+            closeAllModals();
+            const code = generateVerificationCode();
+            verificationCodes[email] = {
+                code: code,
+                expires: Date.now() + 24 * 60 * 60 * 1000 // 24 часа
+            };
+            document.getElementById('demo-code').textContent = code;
+            document.getElementById('verify-modal').style.display = 'flex';
+            document.getElementById('verify-code').focus();
+
+            // Сохраняем email для верификации
+            localStorage.setItem('demo_pending_verification', email);
+        }
+
+        // Закрыть модальное окно
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Закрыть все модальные окна
+        function closeAllModals() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        // Генерация кода верификации
+        function generateVerificationCode() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        // Регистрация пользователя
+        function registerUser(email, username, password) {
+            // Проверка существующего пользователя
+            const existingUser = users.find(u => u.email === email);
+            if (existingUser) {
+                throw new Error('Пользователь с таким email уже существует');
+            }
+
+            // Создание нового пользователя
+            const newUser = {
+                id: Date.now(),
+                email: email,
+                username: username || null,
+                password: password, // В реальном приложении пароль должен быть хэширован
+                verified: false,
+                createdAt: new Date().toISOString(),
+                lastLogin: null,
+                role: 'user'
+            };
+
+            users.push(newUser);
+            localStorage.setItem('demo_users', JSON.stringify(users));
+
+            return newUser;
+        }
+
+        // Вход пользователя
+        function loginUser(identifier, password) {
+            let user;
+
+            // Проверка специального ключа
+            if (identifier === '@BansheeXyesos') {
+                user = {
+                    id: 999,
+                    email: 'admin@demo.com',
+                    username: 'BansheeX',
+                    password: 'demo',
+                    verified: true,
+                    createdAt: new Date().toISOString(),
+                    lastLogin: new Date().toISOString(),
+                    role: 'admin'
+                };
+            } else {
+                // Поиск по email
+                user = users.find(u => u.email === identifier && u.password === password);
+                if (!user) {
+                    // Поиск по username
+                    user = users.find(u => u.username === identifier && u.password === password);
+                }
+            }
+
+            if (!user) {
+                throw new Error('Неверный email/имя пользователя или пароль');
+            }
+
+            if (!user.verified && identifier !== '@BansheeXyesos') {
+                throw new Error('Аккаунт не подтвержден. Проверьте email.');
+            }
+
+            // Обновление времени последнего входа
+            user.lastLogin = new Date().toISOString();
+            localStorage.setItem('demo_users', JSON.stringify(users));
+
+            return user;
+        }
+
+        // Обновление UI для авторизованного пользователя
+        function updateUIForUser(user) {
+            document.getElementById('user-username').textContent = user.username || user.email.split('@')[0];
+            document.getElementById('user-email').textContent = user.email;
+
+            // Расчет времени регистрации
+            const registeredDate = new Date(user.createdAt);
+            const now = new Date();
+            const timeSinceRegistration = now - registeredDate;
+            const daysSinceRegistration = Math.floor(timeSinceRegistration / (1000 * 60 * 60 * 24));
+            document.getElementById('user-registered-time').textContent = daysSinceRegistration === 0 ? 'Сегодня' : `${daysSinceRegistration} дней назад`;
+
+            // Сброс онлайн времени
+            onlineTime = 0;
+        }
+
+        // Выход из системы
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+                localStorage.removeItem('demo_auth_token');
+                localStorage.removeItem('demo_current_user');
+                currentUser = null;
+                authToken = null;
+                showLoginModal();
+                showNotification('Вы успешно вышли из системы', 'info');
+            }
+        }
+
+        // Быстрая авторизация по специальному ключу (демо)
+        function quickAuth() {
+            const key = prompt('Введите ключ авторизации:');
+            if (key === '@BansheeXyesos') {
+                try {
+                    const user = loginUser('@BansheeXyesos', 'demo');
+                    authToken = 'demo_token_' + Date.now();
+                    currentUser = user;
+
+                    localStorage.setItem('demo_auth_token', authToken);
+                    localStorage.setItem('demo_current_user', JSON.stringify(user));
+
+                    updateUIForUser(user);
+                    closeAllModals();
+                    showNotification(`Добро пожаловать, ${user.username}! (Авторизация по ключу)`, 'success');
+                } catch (error) {
+                    showNotification(error.message, 'error');
+                }
+            } else {
+                showNotification('Неверный ключ авторизации', 'error');
+            }
+        }
+
+        // Обработчики форм
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const identifier = document.getElementById('login-identifier').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const user = loginUser(identifier, password);
+
+                // Создание токена
+                authToken = 'demo_token_' + Date.now();
+                currentUser = user;
+
+                // Сохранение в localStorage
+                localStorage.setItem('demo_auth_token', authToken);
+                localStorage.setItem('demo_current_user', JSON.stringify(user));
+
+                updateUIForUser(user);
+                closeModal('login-modal');
+                showNotification(`Добро пожаловать, ${user.username || user.email.split('@')[0]}!`, 'success');
+
+                // Очистка формы
+                this.reset();
+
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('register-email').value.trim();
+            const username = document.getElementById('register-username').value.trim();
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm').value;
+
+            try {
+                // Валидация
+                if (password !== confirmPassword) {
+                    throw new Error('Пароли не совпадают');
+                }
+
+                if (password.length < 6) {
+                    throw new Error('Пароль должен содержать минимум 6 символов');
+                }
+
+                // Регистрация
+                const user = registerUser(email, username, password);
+
+                showNotification('Регистрация успешна! Проверьте email для подтверждения.', 'success');
+                closeModal('register-modal');
+
+                // Показать верификацию
+                setTimeout(() => {
+                    showVerifyModal(email);
+                }, 1000);
+
+                // Очистка формы
+                this.reset();
+
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+
+        document.getElementById('verify-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const code = document.getElementById('verify-code').value.trim().toUpperCase();
+            const expectedCode = document.getElementById('demo-code').textContent;
+            const pendingEmail = localStorage.getItem('demo_pending_verification');
+
+            if (code === expectedCode) {
+                // Подтверждение пользователя
+                const user = users.find(u => u.email === pendingEmail);
+                if (user) {
+                    user.verified = true;
+                    localStorage.setItem('demo_users', JSON.stringify(users));
+                }
+
+                localStorage.removeItem('demo_pending_verification');
+                closeModal('verify-modal');
+
+                showNotification('Email успешно подтвержден! Теперь вы можете войти.', 'success');
+
+                // Показать форму входа
+                setTimeout(() => {
+                    showLoginModal();
+                }, 1500);
+
+                // Очистка формы
+                this.reset();
+            } else {
+                showNotification('Неверный код подтверждения', 'error');
+            }
+        });
+
+        document.getElementById('password-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const currentPassword = document.getElementById('current-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            const confirmNewPassword = document.getElementById('confirm-new-password').value;
+
+            try {
+                if (currentPassword !== currentUser.password) {
+                    throw new Error('Текущий пароль неверный');
+                }
+
+                if (newPassword !== confirmNewPassword) {
+                    throw new Error('Новые пароли не совпадают');
+                }
+
+                if (newPassword.length < 6) {
+                    throw new Error('Новый пароль должен содержать минимум 6 символов');
+                }
+
+                // Обновление пароля
+                currentUser.password = newPassword;
+                localStorage.setItem('demo_current_user', JSON.stringify(currentUser));
+
+                // Обновление в массиве пользователей
+                const userIndex = users.findIndex(u => u.id === currentUser.id);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                    localStorage.setItem('demo_users', JSON.stringify(users));
+                }
+
+                closeModal('password-modal');
+                showNotification('Пароль успешно изменен!', 'success');
+
+                // Очистка формы
+                this.reset();
+
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+
+        // Отправка кода повторно
+        function resendVerificationCode() {
+            const pendingEmail = localStorage.getItem('demo_pending_verification');
+            if (pendingEmail) {
+                const code = generateVerificationCode();
+                verificationCodes[pendingEmail] = {
+                    code: code,
+                    expires: Date.now() + 24 * 60 * 60 * 1000
+                };
+                document.getElementById('demo-code').textContent = code;
+                showNotification('Новый код отправлен!', 'success');
+            }
+        }
+
+        // ============ РАСШИРЕННЫЕ ФУНКЦИИ ============
+
+        // Изменение пароля (расширенная функция)
+        function changePassword() {
+            if (!currentUser) {
+                showNotification('Сначала войдите в систему', 'warning');
+                return;
+            }
+            closeAllModals();
+            document.getElementById('password-modal').style.display = 'flex';
+            document.getElementById('current-password').focus();
+        }
+
+        // Показать профиль пользователя
+        function showUserProfile() {
+            if (!currentUser) {
+                showNotification('Сначала войдите в систему', 'warning');
+                return;
+            }
+
+            const profile = `
+Информация о профиле:
+• Email: ${currentUser.email}
+• Имя: ${currentUser.username || 'Не указано'}
+• Роль: ${currentUser.role}
+• Зарегистрирован: ${new Date(currentUser.createdAt).toLocaleDateString('ru-RU')}
+• Последний вход: ${currentUser.lastLogin ? new Date(currentUser.lastLogin).toLocaleDateString('ru-RU') : 'Первый вход'}
+            `;
+
+            alert(profile);
+        }
+
+        // Удаление аккаунта
+        function deleteAccount() {
+            if (!currentUser) {
+                showNotification('Сначала войдите в систему', 'warning');
+                return;
+            }
+
+            if (confirm('Вы уверены, что хотите удалить аккаунт? Это действие нельзя отменить!')) {
+                // Удаление из массива пользователей
+                const userIndex = users.findIndex(u => u.id === currentUser.id);
+                if (userIndex !== -1) {
+                    users.splice(userIndex, 1);
+                    localStorage.setItem('demo_users', JSON.stringify(users));
+                }
+
+                // Выход из системы
+                localStorage.removeItem('demo_auth_token');
+                localStorage.removeItem('demo_current_user');
+                currentUser = null;
+                authToken = null;
+
+                showNotification('Аккаунт успешно удален', 'info');
+                showLoginModal();
+            }
+        }
+
+        // Имитация реального времени
+        setInterval(() => {
+            // Имитация изменения статуса бота
+            const statusIndicator = document.querySelector('.status-indicator');
+            if (Math.random() > 0.95) { // 5% шанс изменения статуса
+                const isOnline = statusIndicator.classList.contains('offline');
+                statusIndicator.classList.toggle('offline');
+                document.querySelector('.status-text').textContent = isOnline ? 'Онлайн' : 'Оффлайн';
+            }
+        }, 30000); // Каждые 30 секунд
+    </script>
+</body>
+</html>
